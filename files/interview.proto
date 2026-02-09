@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package interview;
+
+// The Interview Bot service definition with all streaming patterns
+service InterviewBot {
+    // 1. UNARY RPC - Single question, single answer
+    rpc AskQuestion (Question) returns (Answer);
+    
+    // 2. SERVER STREAMING - Interviewer asks one question, gets multiple clarifying answers
+    rpc GetDetailedAnswer (Question) returns (stream Answer);
+    
+    // 3. CLIENT STREAMING - Interviewee sends multiple responses, interviewer gives final feedback
+    rpc SubmitMultipleAnswers (stream Answer) returns (Feedback);
+    
+    // 4. BIDIRECTIONAL STREAMING - Real-time interactive interview
+    rpc ConductInterview (stream Message) returns (stream Message);
+    
+    // 5. ADDITIONAL: Get interview questions by difficulty
+    rpc GetQuestionsByDifficulty (DifficultyRequest) returns (stream Question);
+    
+    // 6. ADDITIONAL: Submit complete interview for evaluation
+    rpc EvaluateInterview (stream InterviewSession) returns (EvaluationReport);
+    
+    // 7. ADDITIONAL: Get interview tips
+    rpc GetInterviewTips (TipRequest) returns (stream Tip);
+    
+    // 8. ADDITIONAL: Manual Interview with user-entered questions and answers
+    rpc ManualInterview (stream ManualMessage) returns (stream ManualMessage);
+}
+
+// Message definitions
+message Question {
+    string question_id = 1;
+    string text = 2;
+    string category = 3;  // Technical, Behavioral, HR, etc.
+    string difficulty = 4; // Easy, Medium, Hard
+    int32 points = 5;
+}
+
+message Answer {
+    string answer_id = 1;
+    string question_id = 2;
+    string text = 3;
+    string interviewee_name = 4;
+    int64 timestamp = 5;
+}
+
+message Message {
+    string sender = 1;  // "interviewer" or "interviewee"
+    string content = 2;
+    string message_type = 3;  // "question", "answer", "feedback", "greeting"
+    int64 timestamp = 4;
+}
+
+message Feedback {
+    string overall_comment = 1;
+    int32 total_score = 2;
+    repeated string strengths = 3;
+    repeated string improvements = 4;
+    int32 answers_received = 5;
+}
+
+message DifficultyRequest {
+    string difficulty = 1;  // Easy, Medium, Hard
+    string category = 2;    // Optional filter
+    int32 count = 3;        // Number of questions needed
+}
+
+message InterviewSession {
+    string session_id = 1;
+    string interviewee_name = 2;
+    Question question = 3;
+    Answer answer = 4;
+    int64 time_taken = 5;  // seconds
+}
+
+message EvaluationReport {
+    string session_id = 1;
+    string interviewee_name = 2;
+    int32 total_score = 3;
+    int32 max_score = 4;
+    float percentage = 5;
+    repeated QuestionScore question_scores = 6;
+    string overall_feedback = 7;
+    string recommendation = 8;  // "Hire", "Maybe", "Reject"
+}
+
+message QuestionScore {
+    string question_id = 1;
+    string question_text = 2;
+    int32 score = 3;
+    int32 max_score = 4;
+    string feedback = 5;
+}
+
+message TipRequest {
+    string category = 1;  // "preparation", "communication", "technical", "behavioral"
+    int32 count = 2;
+}
+
+message Tip {
+    string tip_id = 1;
+    string category = 2;
+    string title = 3;
+    string description = 4;
+    int32 priority = 5;  // 1-5, 5 being most important
+}
+
+// New message for manual interview with user-entered questions and answers
+message ManualMessage {
+    string sender = 1;  // "interviewer" or "interviewee"
+    string role = 2;    // e.g., "Interviewer", "Candidate"
+    string content = 3; // The question or answer text
+    string message_type = 4;  // "question", "answer", "acknowledgment", "feedback"
+    int64 timestamp = 5;
+}
